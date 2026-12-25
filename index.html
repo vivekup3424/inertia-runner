@@ -11,20 +11,24 @@
 
   <div id="hud">
     <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
+    <div class="meter"><span class="label" id="level">Level 1 · Dusk</span><div class="bar"><div id="lead"></div></div></div>
     <div class="stat right"><span class="label">Best</span><span id="best">0</span></div>
   </div>
+
+  <div id="banner"></div>
 
   <div id="overlay">
     <div class="panel">
       <h1 id="title">Inertia Runner</h1>
-      <p id="subtitle">You don't stop when you let go. Plan your slide.</p>
+      <p id="subtitle">Hold to run. Let go and you keep sliding. Stay ahead of the dark.</p>
       <ul class="legend">
+        <li><i class="chip white"></i><b>Run</b> hold <kbd>W</kbd> / <kbd>↑</kbd> · ease off with <kbd>S</kbd> / <kbd>↓</kbd></li>
         <li><i class="chip teal"></i><b>Dodge</b> teal walls <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></li>
-        <li><i class="chip amber"></i><b>Jump</b> amber hurdles <kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></li>
-        <li><i class="chip pink"></i><b>Shrink</b> under pink beams <kbd>S</kbd> / <kbd>↓</kbd> / <kbd>Shift</kbd></li>
+        <li><i class="chip amber"></i><b>Jump</b> amber hurdles <kbd>Space</kbd></li>
+        <li><i class="chip pink"></i><b>Shrink</b> under pink beams <kbd>Shift</kbd> / <kbd>C</kbd></li>
       </ul>
       <button id="start">Play</button>
-      <p class="fine"><kbd>P</kbd> pause · <kbd>M</kbd> mute · small is light: it steers faster and drops quicker</p>
+      <p class="fine"><kbd>P</kbd> pause · <kbd>M</kbd> mute · <kbd>O</kbd> obstacles on/off · hit things slowly and you only stop; hit them fast and you crash</p>
     </div>
   </div>
 
@@ -36,6 +40,7 @@
     <div class="group">
       <button data-act="shrink" class="pink" aria-label="Shrink">▼</button>
       <button data-act="jump" class="amber" aria-label="Jump">▲</button>
+      <button data-act="run" class="run" aria-label="Run">RUN</button>
     </div>
   </div>
 
