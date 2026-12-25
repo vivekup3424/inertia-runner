@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Inertia Runner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
+    <div class="stat right"><span class="label">Best</span><span id="best">0</span></div>
+  </div>
+
+  <div id="overlay">
+    <div class="panel">
+      <h1 id="title">Inertia Runner</h1>
+      <p id="subtitle">You don't stop when you let go. Plan your slide.</p>
+      <ul class="legend">
+        <li><i class="chip teal"></i><b>Dodge</b> teal walls <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></li>
+        <li><i class="chip amber"></i><b>Jump</b> amber hurdles <kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd></li>
+        <li><i class="chip pink"></i><b>Shrink</b> under pink beams <kbd>S</kbd> / <kbd>↓</kbd> / <kbd>Shift</kbd></li>
+      </ul>
+      <button id="start">Play</button>
+      <p class="fine"><kbd>P</kbd> pause · <kbd>M</kbd> mute · small is light: it steers faster and drops quicker</p>
+    </div>
+  </div>
+
+  <div id="touch">
+    <div class="group">
+      <button data-act="left" aria-label="Steer left">◀</button>
+      <button data-act="right" aria-label="Steer right">▶</button>
+    </div>
+    <div class="group">
+      <button data-act="shrink" class="pink" aria-label="Shrink">▼</button>
+      <button data-act="jump" class="amber" aria-label="Jump">▲</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
