@@ -1,9 +1,10 @@
-// Keyboard and touch.
+// Keyboard, and the menu button. Touch controls are in touch.js.
 
 import { S, inp } from './state.js';
-import { pressJump, confirmStart, togglePause, toggleFreeRun } from './game.js';
+import { pressJump, confirmStart, togglePause, toggleFreeRun, toggleBot } from './game.js';
 import { toggleMute } from './audio.js';
-import { onStartClick } from './ui.js';
+import { onStartClick, onWatchClick } from './ui.js';
+import { clearTouches } from './touch.js';
 
 const KEYS = {
   ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
@@ -27,6 +28,7 @@ function initInput() {
     if (e.code === 'Enter') { if (S.paused) togglePause(); else confirmStart(); }
     else if (e.code === 'KeyP' || e.code === 'Escape') togglePause();
     else if (e.code === 'KeyO') toggleFreeRun();
+    else if (e.code === 'KeyB') toggleBot();
     else if (e.code === 'KeyM') toggleMute();
   });
   window.addEventListener('keyup', (e) => {
@@ -34,24 +36,12 @@ function initInput() {
   });
   window.addEventListener('blur', () => {
     inp.left = inp.right = inp.shrink = inp.run = inp.brake = false;
+    clearTouches();
     if (S.mode === 'play' && !S.paused) togglePause();
   });
 
   onStartClick(() => { if (S.paused) togglePause(); else confirmStart(); });
-
-  for (const btn of document.querySelectorAll('#touch button')) {
-    const act = btn.dataset.act;
-    const set = (on) => (e) => {
-      e.preventDefault();
-      btn.classList.toggle('on', on);
-      if (act === 'jump') { if (on && S.mode === 'play') pressJump(); }
-      else inp[act] = on;
-    };
-    btn.addEventListener('pointerdown', set(true));
-    btn.addEventListener('pointerup', set(false));
-    btn.addEventListener('pointercancel', set(false));
-    btn.addEventListener('pointerleave', set(false));
-  }
+  onWatchClick(toggleBot);
 }
 
 export { initInput };

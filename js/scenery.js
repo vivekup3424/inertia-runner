@@ -1,11 +1,12 @@
 // The world around the track: sky, far hills, the land and track slices, roadside scenery,
 // the dark, and the speed streaks.
 
-import { TRACK, FAR, LEVEL_LEN } from './config.js';
+import { TRACK, FAR, LEVEL_LEN, INK } from './config.js';
 import { clamp, lerp, hash } from './util.js';
 import { S } from './state.js';
-import { ctx, W, H, f, horizon, cx, near, pX1, proj, quad, poly } from './camera.js';
-import { C, P, skyGrad, groundGrad, fogGrad } from './palette.js';
+import { ctx, W, H, f, horizon, cx, near, pX1, proj, quad, poly, glow, ink } from './camera.js';
+import { beat } from './audio.js';
+import { C, P, dots, skyGrad, groundGrad, fogGrad } from './palette.js';
 
 function hills(base, amp, seed, col, par) {
   ctx.fillStyle = col;
@@ -17,6 +18,7 @@ function hills(base, amp, seed, col, par) {
   }
   ctx.lineTo(W + 20, horizon + 2);
   ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke();
 }
 
 // Scenery is placed by a hash of its slot along the route, so each piece stays put in the world:
@@ -46,35 +48,55 @@ function collectScenery(list) {
   for (let z = FAR - (FAR % 12) - (S.dist % 12); z > near + 0.3; z -= 12) list.push({ z, lamp: true });
 }
 
+const SHADE = 'rgba(13,7,24,0.3)';
 function drawSceneryItem(it) {
   const z = it.z;
   if (it.ridge) {
+    // a mountain: flat colour, the right flank in shadow, an ink outline and a few hatch strokes
     const { x, w, h, peak } = it;
     ctx.globalAlpha = clamp((400 - z) / 120, 0, 1);
-    poly([proj(x - w / 2, 0, z), proj(peak - w * 0.12, h * 0.8, z), proj(peak, h, z), proj(peak + w * 0.15, h * 0.7, z), proj(x + w / 2, 0, z)], C.hillA);
+    const pts = [proj(x - w / 2, 0, z), proj(peak - w * 0.12, h * 0.8, z), proj(peak, h, z), proj(peak + w * 0.15, h * 0.7, z), proj(x + w / 2, 0, z)];
+    poly(pts, C.hillA);
+    poly([pts[2], pts[3], pts[4], proj(peak + w * 0.05, 0, z)], SHADE);
+    ink(pts, 2.5);
+    ctx.beginPath();
+    for (let i = 1; i <= 3; i++) {
+      const a = proj(peak + w * (0.05 + 0.09 * i), h * (0.62 - 0.14 * i), z), b = proj(peak + w * (0.01 + 0.09 * i), h * (0.3 - 0.09 * i), z);
+      ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+    }
+    ctx.lineWidth = 1.5; ctx.stroke();
   } else if (it.prop) {
     const { r, u, x } = it;
     ctx.globalAlpha = clamp((FAR - z) / 40, 0, 1);
+    const lw = clamp(proj(x, 0, z).s * 0.05, 1.5, 4);
     if (r < 0.75) {
       const w = 0.8 + u * 1.2, h = 2 + u * 3.5;
-      poly([proj(x - w / 2, 0, z), proj(x, h, z), proj(x + w / 2, 0, z)], C.prop);
+      const pts = [proj(x - w / 2, 0, z), proj(x, h, z), proj(x + w / 2, 0, z)];
+      poly(pts, C.prop); poly([pts[1], pts[2], proj(x + w * 0.08, 0, z)], SHADE); ink(pts, lw);
     } else if (r < 0.9) {
       const w = 1.2 + u * 1.6, h = 0.5 + u * 0.9;
-      poly([proj(x - w / 2, 0, z), proj(x - w * 0.2, h, z), proj(x + w * 0.3, h * 0.8, z), proj(x + w / 2, 0, z)], C.prop);
+      const pts = [proj(x - w / 2, 0, z), proj(x - w * 0.2, h, z), proj(x + w * 0.3, h * 0.8, z), proj(x + w / 2, 0, z)];
+      poly(pts, C.prop); poly([pts[2], pts[3], proj(x + w * 0.15, 0, z)], SHADE); ink(pts, lw);
     } else {
       const h = 3 + u * 3, top = proj(x, h, z);
-      poly([proj(x - 0.45, 0, z), proj(x - 0.3, h, z), proj(x + 0.3, h, z), proj(x + 0.45, 0, z)], C.prop);
+      const pts = [proj(x - 0.45, 0, z), proj(x - 0.3, h, z), proj(x + 0.3, h, z), proj(x + 0.45, 0, z)];
+      poly(pts, C.prop); ink(pts, lw);
       ctx.fillStyle = C.rail;
       ctx.beginPath(); ctx.arc(top.x, top.y, Math.max(1.5, top.s * 0.16), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = lw * 0.8; ctx.stroke();
     }
   } else {
     ctx.globalAlpha = clamp((FAR - z) / 40, 0, 1);
     ctx.fillStyle = C.rail; ctx.strokeStyle = C.rail;
     for (const side of [-1, 1]) {
       const a = proj(side * (TRACK + 1.4), 0, z), b = proj(side * (TRACK + 1.4), 1.9, z);
-      ctx.lineWidth = Math.max(1, a.s * 0.07);
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = INK; ctx.lineWidth = Math.max(2, a.s * 0.13); ctx.stroke();
+      ctx.strokeStyle = C.rail; ctx.lineWidth = Math.max(1, a.s * 0.06); ctx.stroke();
       ctx.beginPath(); ctx.arc(b.x, b.y, Math.max(1.5, a.s * 0.13), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, a.s * 0.035); ctx.stroke();
+      glow(b.x, b.y, a.s * (0.55 + 0.5 * beat), C.railRGB, 0.55);
+      ctx.fillStyle = C.rail;
     }
   }
   ctx.globalAlpha = 1;
@@ -85,7 +107,14 @@ function drawBackdrop() {
   ctx.fillStyle = skyGrad; ctx.fillRect(0, 0, W, horizon + 1);
   ctx.fillStyle = C.sun;
   const sunY = horizon - H * (0.035 + 0.03 * Math.sin(S.dist / LEVEL_LEN * Math.PI));
+  if (dots) {   // halftone across the upper sky
+    ctx.save(); ctx.translate(-((pan * 0.3) % 24), horizon * 0.3);
+    ctx.globalAlpha = 0.55; ctx.fillStyle = dots; ctx.fillRect(-24, 0, W + 48, 120);
+    ctx.restore();
+  }
+  ctx.fillStyle = C.sun;
   ctx.beginPath(); ctx.arc(cx + W * 0.16 - S.camX * 4 - pan * 0.9, sunY, H * 0.075, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke();
   ctx.fillStyle = 'rgba(255,255,255,0.07)';
   for (let i = 0; i < 6; i++) {   // clouds drift with time and with distance covered
     let u = (i * 0.19 + S.dist * 0.00012 * (1 + i % 3) + S.t * 0.003 - pan / (W + 400)) % 1;
@@ -108,14 +137,20 @@ function drawSegment(k, z0, z1) {
   const nl = proj(-300, 0, z0), nr = proj(300, 0, z0);
   quad(proj(-300, 0, zf), proj(300, 0, zf), nr, nl, 'rgb(' + P.g1.map((v, j) => Math.round(lerp(v, P.g0[j], t))).join(',') + ')');
   if (k % 3 === 0) {   // lines across the plain, so the ground itself is seen to move
-    ctx.globalAlpha = fade * 0.12; ctx.strokeStyle = C.rail; ctx.lineWidth = Math.max(1, nl.s * 0.04);
+    ctx.globalAlpha = fade * 0.4; ctx.strokeStyle = INK; ctx.lineWidth = Math.max(1, nl.s * 0.04);
     ctx.beginPath(); ctx.moveTo(nl.x, nl.y); ctx.lineTo(nr.x, nr.y); ctx.stroke();
     ctx.globalAlpha = fade;
   }
   const fl = proj(-TRACK, 0, zf), fr = proj(TRACK, 0, zf), bl = proj(-TRACK, 0, z0), br = proj(TRACK, 0, z0);
   quad(fl, fr, br, bl, k % 2 === 0 ? C.band : C.track);
-  ctx.strokeStyle = C.rail; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(fl.x, fl.y); ctx.lineTo(bl.x, bl.y); ctx.moveTo(fr.x, fr.y); ctx.lineTo(br.x, br.y); ctx.stroke();
+  // rails: a wide soft glow that pulses with the kick drum, then the bright line itself
+  ctx.strokeStyle = C.rail;
+  ctx.beginPath(); ctx.moveTo(fl.x, fl.y); ctx.lineTo(bl.x, bl.y); ctx.moveTo(fr.x, fr.y); ctx.lineTo(br.x, br.y);
+  ctx.globalAlpha = fade * (0.16 + 0.3 * beat); ctx.lineWidth = clamp(bl.s * 0.1, 5, 12); ctx.stroke();
+  // then the rail itself, bright on an ink line
+  const rw = clamp(bl.s * 0.07, 2.5, 8);
+  ctx.globalAlpha = fade; ctx.strokeStyle = INK; ctx.lineWidth = rw; ctx.stroke();
+  ctx.strokeStyle = C.rail; ctx.lineWidth = rw * 0.45; ctx.stroke();
   ctx.globalAlpha = 1;
 }
 
@@ -128,21 +163,27 @@ function drawDark() {
   ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
 }
 
-// streaks flying out from the vanishing point at high speed
+// Focus lines: ink wedges that close in on the vanishing point from the edges of the frame as
+// speed builds, redrawn in new places several times a second like hand-drawn frames.
+const rnd = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
 function drawStreaks() {
-  const k = clamp((S.sv - 0.45) / 0.55, 0, 1);
+  const k = S.ram > 0 ? 1 : clamp((S.sv - 0.4) / 0.6, 0, 1);
   if (k <= 0) return;
-  const R = Math.hypot(W, H) * 0.6;
-  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-  for (let i = 0; i < 18; i++) {
-    const ang = i * 2.399 + 0.5;
-    const r = (S.t * (1.2 + (i % 5) * 0.25) + i * 0.173) % 1;
-    const r0 = 0.3 + r * 0.7, r1 = r0 + 0.06 + 0.1 * k;
-    ctx.globalAlpha = 0.22 * k * r;
+  const tick = Math.floor(S.t * 14), N = 44;
+  for (let i = 0; i < N; i++) {
+    const h1 = rnd(i * 7.13 + tick * 3.7), h2 = rnd(i * 1.7 + tick * 0.61);
+    const ang = (i + h1) / N * Math.PI * 2, c = Math.cos(ang), s = Math.sin(ang);
+    // distance from the vanishing point to the edge of the frame along this direction
+    const edge = Math.min((c > 0 ? W - cx : cx) / Math.max(1e-3, Math.abs(c)), (s > 0 ? H - horizon : horizon) / Math.max(1e-3, Math.abs(s)));
+    const tip = edge * (1 - (0.08 + 0.3 * h2) * k), base = edge * 1.25, half = 0.004 + 0.011 * h1;
+    const white = i % 5 === 0;
+    ctx.fillStyle = white ? '#ffffff' : INK;
+    ctx.globalAlpha = (white ? 0.55 : 0.8) * k;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(ang) * R * r0, horizon + Math.sin(ang) * R * r0);
-    ctx.lineTo(cx + Math.cos(ang) * R * r1, horizon + Math.sin(ang) * R * r1);
-    ctx.stroke();
+    ctx.moveTo(cx + c * tip, horizon + s * tip);
+    ctx.lineTo(cx + Math.cos(ang - half) * base, horizon + Math.sin(ang - half) * base);
+    ctx.lineTo(cx + Math.cos(ang + half) * base, horizon + Math.sin(ang + half) * base);
+    ctx.closePath(); ctx.fill();
   }
   ctx.globalAlpha = 1;
 }

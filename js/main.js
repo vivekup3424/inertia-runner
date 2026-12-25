@@ -9,8 +9,10 @@ import { musicTick } from './audio.js';
 import { step } from './game.js';
 import { render } from './render.js';
 import { initInput } from './input.js';
+import { initTouch, clearTouches } from './touch.js';
 
-function onResize() { resize(); markPaletteDirty(); }
+// also drops any held touches: turning the phone switches between one- and two-thumb play
+function onResize() { resize(); markPaletteDirty(); clearTouches(); }
 
 let last = 0, accum = 0;
 function frame(now) {
@@ -28,5 +30,6 @@ function frame(now) {
 
 window.addEventListener('resize', onResize);
 initInput();
+initTouch();
 onResize();
 requestAnimationFrame(frame);

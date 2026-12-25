@@ -11,7 +11,7 @@
 
   <div id="hud">
     <div class="stat"><span class="label">Score</span><span id="score">0</span></div>
-    <div class="meter"><span class="label" id="level">Level 1 · Dusk</span><div class="bar"><div id="lead"></div></div></div>
+    <div class="meter"><span class="label" id="level">Level 1 · Dusk</span><div class="bar"><div id="lead"></div></div><div id="powers"></div></div>
     <div class="stat right"><span class="label">Best</span><span id="best">0</span></div>
   </div>
 
@@ -22,25 +22,16 @@
       <h1 id="title">Inertia Runner</h1>
       <p id="subtitle">Hold to run. Let go and you keep sliding. Stay ahead of the dark.</p>
       <ul class="legend">
-        <li><i class="chip white"></i><b>Run</b> hold <kbd>W</kbd> / <kbd>↑</kbd> · ease off with <kbd>S</kbd> / <kbd>↓</kbd></li>
-        <li><i class="chip teal"></i><b>Dodge</b> teal walls <kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></li>
-        <li><i class="chip amber"></i><b>Jump</b> amber hurdles <kbd>Space</kbd></li>
-        <li><i class="chip pink"></i><b>Shrink</b> under pink beams <kbd>Shift</kbd> / <kbd>C</kbd></li>
+        <li><i class="chip white"></i><b>Run</b> <span class="key-only">hold <kbd>W</kbd> / <kbd>↑</kbd> · ease off with <kbd>S</kbd> / <kbd>↓</kbd></span><span class="touch-only">slide up, further is faster</span></li>
+        <li><i class="chip teal"></i><b>Dodge</b> teal walls <span class="key-only"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd></span><span class="touch-only">· drag sideways</span></li>
+        <li><i class="chip amber"></i><b>Jump</b> amber hurdles <span class="key-only"><kbd>Space</kbd></span><span class="touch-only">· flick up</span></li>
+        <li><i class="chip pink"></i><b>Shrink</b> into a baby: light, nimble, fits under pink beams <span class="key-only"><kbd>Shift</kbd> / <kbd>C</kbd></span><span class="touch-only">· flick down, hold</span></li>
+        <li><i class="chip ram"></i><i class="chip shield"></i><i class="chip magnet"></i><b>Grab</b> ram (smash through) · shield (one free hit) · magnet</li>
       </ul>
+      <p class="touch-only thumbs"><span class="land">Left thumb steers and flicks · right thumb runs</span><span class="port">One thumb does it all · turn the phone sideways for two-thumb play</span></p>
       <button id="start">Play</button>
-      <p class="fine"><kbd>P</kbd> pause · <kbd>M</kbd> mute · <kbd>O</kbd> obstacles on/off · hit things slowly and you only stop; hit them fast and you crash</p>
-    </div>
-  </div>
-
-  <div id="touch">
-    <div class="group">
-      <button data-act="left" aria-label="Steer left">◀</button>
-      <button data-act="right" aria-label="Steer right">▶</button>
-    </div>
-    <div class="group">
-      <button data-act="shrink" class="pink" aria-label="Shrink">▼</button>
-      <button data-act="jump" class="amber" aria-label="Jump">▲</button>
-      <button data-act="run" class="run" aria-label="Run">RUN</button>
+      <button id="watch">Watch a bot play</button>
+      <p class="fine"><kbd>P</kbd> pause · <kbd>M</kbd> mute · <kbd>O</kbd> obstacles on/off · <kbd>B</kbd> autopilot on/off · the baby is light: quick and nimble, but thrown wide on bends and fast to lose speed</p>
     </div>
   </div>
 

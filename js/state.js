@@ -16,12 +16,17 @@ const S = {
   px: 0, vx: 0, py: 0, vy: 0, scale: 1, grounded: true, squash: 0, jumpBuf: 0,
   camX: 0, shake: 0, deadT: 0,
   boxes: [], sparks: [], parts: [], pops: [], closeT: 0,
+  pickups: [], ram: 0, shield: 0, magnet: 0, safeT: 0,   // power-ups on the track, and the ones in effect
+  shift: 0, shiftCol: '#ffffff',   // a moment of swapped colours
+  combo: 0, comboT: 0, flash: 0, trail: [], trailT: 0,
   face: 'neutral', faceT: 2, blinkT: 3, side: 1,
-  nextRow: 40, lastGap: 0, lastType: '', rows: 0,
-  pathOff: 0,            // where on the route this run started
-  freeRun: true,         // sightseeing: no obstacles and no dark. Toggle with O.
+  lastGap: 0,            // where the last opening was, so the next is within reach
+  levelT: 0,             // when the current level began
+  bot: false,            // autopilot is driving. Toggle with B.
+  freeRun: false,        // sightseeing: no obstacles and no dark. Toggle with O.
 };
-const inp = { left: false, right: false, shrink: false, run: false, brake: false };
+// left/right/run/brake/shrink are on-off (keyboard); steer and throttle are analogue (touch)
+const inp = { left: false, right: false, shrink: false, run: false, brake: false, steer: 0, throttle: 0 };
 
 const currentScore = () => Math.floor(S.dist / 2) + S.bonus;
 

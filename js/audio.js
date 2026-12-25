@@ -48,6 +48,9 @@ const TRACKS = [
 ];
 let musicBus = null, noiseBuf = null, nextStep = 0, stepIdx = 0, intensity = 0;
 let curTrack = 0, wantTrack = 0, fill = false;
+// beat: 1 on each kick drum, fading to 0 - lets the picture pulse with the music
+let beat = 0, lastKick = -1;
+const kicks = [];
 
 function initMusic() {
   try {
@@ -72,6 +75,7 @@ function noiseHit(t, type, freq, vol, dur) {
   src.start(t); src.stop(t + dur + 0.02);
 }
 function kick(t) {
+  kicks.push(t);
   const o = ac.createOscillator(), g = ac.createGain();
   o.frequency.setValueAtTime(260, t);
   o.frequency.exponentialRampToValueAtTime(55, t + 0.14);
@@ -117,18 +121,22 @@ function scheduleStep(t) {
   return stepT;
 }
 function musicTick() {
+  beat = 0;
   if (!musicBus || S.mode !== 'play' || S.paused) return;
   try {
     intensity += (S.speed / MAX_SPEED - intensity) * 0.05;
     const now = ac.currentTime;
     if (nextStep < now) nextStep = now + 0.03;
     while (nextStep < now + 0.15) nextStep += scheduleStep(nextStep);
+    while (kicks.length && kicks[0] <= now) lastKick = kicks.shift();
+    if (lastKick >= 0) beat = Math.exp(-(now - lastKick) * 7);
   } catch (e) { /* audio unavailable */ }
 }
 
 function startMusic() {
   initMusic();
   stepIdx = 0; nextStep = 0; intensity = 0; curTrack = wantTrack = 0; fill = false;
+  kicks.length = 0; lastKick = -1;
 }
 // Asks for a level's track; the switch itself happens on the next bar line.
 function setTrack(i) { wantTrack = i % TRACKS.length; }
@@ -137,4 +145,9 @@ function toggleMute() {
   if (musicBus) musicBus.gain.value = muted ? 0 : 0.8;
 }
 
-export { tone, startMusic, setTrack, musicTick, toggleMute };
+// A short vibration on phones that support it.
+function buzz(ms) {
+  try { if (typeof navigator !== 'undefined' && navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* no haptics */ }
+}
+
+export { beat, tone, buzz, startMusic, setTrack, musicTick, toggleMute };
