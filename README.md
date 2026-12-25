@@ -2,7 +2,13 @@
 
 An endless runner where movement has inertia: dodge sideways, jump, and shrink to avoid obstacles.
 
-Open `index.html` in a browser to play. No build step, no dependencies.
+No build step, no dependencies. The code is split into JavaScript modules, which browsers only load over HTTP, so serve the folder rather than opening `index.html` directly:
+
+```
+python3 -m http.server 8080
+```
+
+Then open http://localhost:8080.
 
 ## Controls
 
@@ -36,4 +42,23 @@ On touch screens, on-screen buttons appear instead.
 
 - `index.html` – page, menu and touch buttons
 - `style.css` – layout and menu styling
-- `game.js` – physics, obstacle spawning and canvas rendering
+- `js/` – the game, one module per concern:
+
+| Module | What it holds |
+| --- | --- |
+| `main.js` | Entry point and the frame loop |
+| `config.js` | Tuning numbers, level themes, obstacle colours |
+| `state.js` | The shared game state, input flags, best score |
+| `game.js` | Rules and simulation: start, crash, physics, levels, scoring |
+| `spawn.js` | Obstacle rows and sparks |
+| `path.js` | The shape of the route (bends and hills) |
+| `input.js` | Keyboard and touch |
+| `audio.js` | Sound effects and the generated music |
+| `ui.js` | HUD, banner and menu overlay |
+| `render.js` | Draws one frame, far to near |
+| `camera.js` | Canvas, camera, projection, drawing primitives |
+| `palette.js` | Current colours and the blend between levels |
+| `scenery.js` | Sky, hills, land and track, roadside scenery, the dark |
+| `entities.js` | Obstacles, sparks and the runner |
+| `faces.js` | The runner's expressions |
+| `util.js` | Small maths helpers |
